@@ -1,0 +1,20 @@
+version,track,artist,genre,categories,confuser_instruments,duration_sec
+V1,JoelHelander_Definition,Joel Helander,Classical,brass;strings;woodwind,bassoon;cello;flute;french horn;horn section;string section;trombone;trumpet;viola;violin,180.00
+V1,JoelHelander_ExcessiveResistancetoChange,Joel Helander,Classical,brass;strings;woodwind,bassoon;clarinet;french horn;horn section;violin;violin section,180.00
+V1,JoelHelander_IntheAtticBedroom,Joel Helander,Classical,strings,cello;viola;violin,180.00
+V2,Allegria_MendelssohnMovement1,Allegria,Classical,strings,cello;viola;violin,180.00
+V2,AmadeusRedux_MozartAllegro,Amadeus Redux,Classical,strings,cello;viola;violin,180.00
+V2,AmadeusRedux_SchubertMovement2,Amadeus Redux,Classical,strings,cello;viola;violin,180.00
+V2,AmadeusRedux_SchubertMovement3,Amadeus Redux,Classical,strings,cello;viola;violin,180.00
+V2,DeclareAString_MendelssohnPianoTrio1Movement1,Declare A String,Classical,strings,cello;violin,180.00
+V2,DeclareAString_MendelssohnPianoTrio1Movement2,Declare a String,Classical,strings,cello;violin,180.00
+V2,FennelCartwright_DearTessie,Fennel Cartwright,Classical,brass;woodwind,bassoon;clarinet;flute;french horn;oboe,105.90
+V2,FennelCartwright_FlowerDrumSong,Fennel Cartwright,Rock,brass;woodwind,bassoon;clarinet;flute;french horn;oboe,113.32
+V2,FennelCartwright_WinterLake,Fennel Cartwright,Classical,brass;woodwind,bassoon;clarinet;flute;french horn;oboe,146.16
+V2,HopsNVinyl_ChickenFriedSteak,Hops 'n Vinyl,Jazz,woodwind,tenor saxophone,180.00
+V2,HopsNVinyl_HoneyBrown,Hops ’n Vinyl,Jazz,woodwind,tenor saxophone,180.00
+V2,HopsNVinyl_ReignCheck,Hops ’n Vinyl,Jazz,woodwind,tenor saxophone,180.00
+V2,HopsNVinyl_WidowsWalk,Hops ’n Vinyl,Jazz,woodwind,soprano saxophone,180.00
+V2,RodrigoBonelli_BalladForLaura,Rodrigo Bonelli,Jazz,brass;woodwind,bass clarinet;tenor saxophone;trombone;trumpet,180.00
+V2,TheFranckDuo_FranckViolinSonataInAMajorMovement1,The Franck Duo,Classical,strings,violin,180.00
+V2,TheFranckDuo_FranckViolinSonataInAMajorMovement2,The Franck Duo,Classical,strings,violin,180.00

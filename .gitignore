@@ -1,0 +1,28 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Pretrained weights & release assets (distributed via GitHub Releases, not Git)
+weights/
+*.pt
+*.pth
+*.ckpt
+*.tflite
+
+# Datasets, generated caches, and training/evaluation outputs
+data/
+outputs/
+*.npy
+*.wav
+*.flac
+*.mp3
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

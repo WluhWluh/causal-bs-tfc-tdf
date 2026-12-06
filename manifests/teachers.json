@@ -1,0 +1,65 @@
+{
+  "online_ssl_distillation": {
+    "purpose": "Train-only frozen perceptual semantic loss on predicted vs target mono vocals (zero inference/export overhead).",
+    "huggingface_repo": "microsoft/wavlm-base-plus",
+    "revision": "4c66d4806a428f2e922ccfa1a962776e232d487b",
+    "url": "https://huggingface.co/microsoft/wavlm-base-plus/tree/4c66d4806a428f2e922ccfa1a962776e232d487b",
+    "paper": "https://arxiv.org/abs/2110.13900",
+    "files": {
+      "config.json": {
+        "bytes": 2232,
+        "sha256": "fea6df1c2700a3954fc07e70588aecc9055eeb28db2ff57151a2db0d19180ed4"
+      },
+      "pytorch_model.bin": {
+        "bytes": 377617425,
+        "sha256": "3bb273a6ace99408b50cfc81afdbb7ef2de02da2eab0234e18db608ce692fe51"
+      },
+      "model.safetensors": {
+        "revision": "refs/pr/2 (98fd61b9c652129c839c0a25a05987d8f59256a4)",
+        "bytes": 377555872,
+        "sha256": "1a252e49ddf1897f1f07f0d73c2a7cca86a05b0ad8d0189a6edc0ad3e55f1ae6"
+      }
+    },
+    "sample_rate_hz": 16000,
+    "truncated_encoder_layers": 8,
+    "extracted_hidden_layers": [
+      4,
+      6,
+      8
+    ],
+    "loss_weight": 0.4,
+    "loss_form": "0.5 * L1 + 0.5 * (1 - cosine_similarity) with detached mixture-RMS normalization",
+    "warmup_steps": 2000,
+    "applied_every_n_steps": 1,
+    "license": "Microsoft Research / Attribution-ShareAlike 3.0 Unported (see HuggingFace model card)"
+  },
+  "offline_pseudolabel_teacher": {
+    "purpose": "Offline vocal pseudo-label generation for the 199 stereo FMA tracks (>=160 kbps) in the 539-song pool.",
+    "huggingface_repo": "pcunwa/BS-Roformer-Leap",
+    "variant": "Leap Xe (vocals)",
+    "revision": "4e47d6662ae82eaa8b4ac4329fe66099a843b48e",
+    "url": "https://huggingface.co/pcunwa/BS-Roformer-Leap/tree/4e47d6662ae82eaa8b4ac4329fe66099a843b48e",
+    "checkpoint_file": "Xe/bs_leap_xe_voc.ckpt",
+    "config_file": "Xe/leap_xe_config_voc.yaml",
+    "files": {
+      "Xe/bs_leap_xe_voc.ckpt": {
+        "bytes": 267796851,
+        "sha256": "b739c1d2d87a81cd3dd3844ed9ad0bd678708c7a0a761a03a1aaff9af79a096d"
+      },
+      "Xe/leap_xe_config_voc.yaml": {
+        "bytes": 2190,
+        "sha256": "d3cb8c84be2e9bcbc64c1086e2256dc097ab5addebc5ce507818e90ff8cbdc25"
+      }
+    },
+    "architecture_reference": "https://github.com/ZFTurbo/Music-Source-Separation-Training",
+    "inference_params": {
+      "sample_rate_hz": 44100,
+      "chunk_size_samples": 881559,
+      "num_overlap": 2,
+      "precision": "float16",
+      "min_bitrate_kbps": 160.0,
+      "stereo_only": true
+    },
+    "notes": "Accompaniment is defined as exact algebraic residual (mixture - vocals) during training."
+  }
+}

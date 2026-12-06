@@ -1,0 +1,19 @@
+# Core training & PyTorch inference dependencies
+# Note: torch>=2.6 is required by transformers>=4.49 to load microsoft/wavlm-base-plus (.bin).
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12
+torch>=2.6
+transformers>=4.44
+huggingface-hub>=0.24
+
+# Optional: TFLite export & verification (scripts/export_tflite.py, scripts/infer.py --tflite)
+# tensorflow>=2.18
+# ai-edge-litert>=1.0
+
+# Optional: MedleyDB training cache & BS-RoFormer-Leap pseudo-labels (scripts/prepare_data.py)
+# pyyaml>=6.0
+# einops>=0.8
+
+# Optional: MUSDB18-HQ & MedleyDB S3 benchmarks (scripts/eval_musdb.py, scripts/eval_medleydb.py)
+# museval>=0.4

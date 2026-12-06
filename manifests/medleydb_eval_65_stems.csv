@@ -1,0 +1,66 @@
+version,track,stem_index,category,instrument,artist,genre,duration_sec
+V1,JoelHelander_Definition,S11,brass,french horn,Joel Helander,Classical,123.75
+V1,JoelHelander_Definition,S13,brass,horn section,Joel Helander,Classical,146.50
+V1,JoelHelander_Definition,S14,brass,trombone,Joel Helander,Classical,18.50
+V1,JoelHelander_Definition,S15,brass,trumpet,Joel Helander,Classical,18.50
+V1,JoelHelander_ExcessiveResistancetoChange,S10,brass,french horn,Joel Helander,Classical,89.00
+V1,JoelHelander_ExcessiveResistancetoChange,S12,brass,horn section,Joel Helander,Classical,87.50
+V2,FennelCartwright_DearTessie,S05,brass,french horn,Fennel Cartwright,Classical,93.75
+V2,FennelCartwright_FlowerDrumSong,S01,brass,french horn,Fennel Cartwright,Rock,92.00
+V2,FennelCartwright_WinterLake,S02,brass,french horn,Fennel Cartwright,Classical,66.75
+V2,RodrigoBonelli_BalladForLaura,S01,brass,trumpet,Rodrigo Bonelli,Jazz,141.00
+V2,RodrigoBonelli_BalladForLaura,S02,brass,trombone,Rodrigo Bonelli,Jazz,180.00
+V1,JoelHelander_Definition,S02,strings,violin,Joel Helander,Classical,148.75
+V1,JoelHelander_Definition,S03,strings,violin,Joel Helander,Classical,149.25
+V1,JoelHelander_Definition,S04,strings,viola,Joel Helander,Classical,149.00
+V1,JoelHelander_Definition,S05,strings,cello,Joel Helander,Classical,133.00
+V1,JoelHelander_Definition,S06,strings,string section,Joel Helander,Classical,149.50
+V1,JoelHelander_ExcessiveResistancetoChange,S13,strings,violin,Joel Helander,Classical,38.00
+V1,JoelHelander_ExcessiveResistancetoChange,S14,strings,violin,Joel Helander,Classical,36.50
+V1,JoelHelander_ExcessiveResistancetoChange,S15,strings,violin section,Joel Helander,Classical,27.75
+V1,JoelHelander_IntheAtticBedroom,S01,strings,violin,Joel Helander,Classical,180.00
+V1,JoelHelander_IntheAtticBedroom,S02,strings,violin,Joel Helander,Classical,180.00
+V1,JoelHelander_IntheAtticBedroom,S03,strings,viola,Joel Helander,Classical,180.00
+V1,JoelHelander_IntheAtticBedroom,S04,strings,cello,Joel Helander,Classical,115.25
+V2,Allegria_MendelssohnMovement1,S01,strings,cello,Allegria,Classical,180.00
+V2,Allegria_MendelssohnMovement1,S02,strings,violin,Allegria,Classical,180.00
+V2,Allegria_MendelssohnMovement1,S03,strings,violin,Allegria,Classical,180.00
+V2,Allegria_MendelssohnMovement1,S04,strings,viola,Allegria,Classical,180.00
+V2,AmadeusRedux_MozartAllegro,S01,strings,cello,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_MozartAllegro,S02,strings,violin,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_MozartAllegro,S03,strings,viola,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_SchubertMovement2,S01,strings,cello,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_SchubertMovement2,S02,strings,violin,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_SchubertMovement2,S03,strings,viola,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_SchubertMovement3,S01,strings,cello,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_SchubertMovement3,S02,strings,violin,Amadeus Redux,Classical,180.00
+V2,AmadeusRedux_SchubertMovement3,S03,strings,viola,Amadeus Redux,Classical,180.00
+V2,DeclareAString_MendelssohnPianoTrio1Movement1,S02,strings,violin,Declare A String,Classical,180.00
+V2,DeclareAString_MendelssohnPianoTrio1Movement1,S03,strings,cello,Declare A String,Classical,180.00
+V2,DeclareAString_MendelssohnPianoTrio1Movement2,S01,strings,violin,Declare a String,Classical,180.00
+V2,DeclareAString_MendelssohnPianoTrio1Movement2,S03,strings,cello,Declare a String,Classical,180.00
+V2,TheFranckDuo_FranckViolinSonataInAMajorMovement1,S02,strings,violin,The Franck Duo,Classical,180.00
+V2,TheFranckDuo_FranckViolinSonataInAMajorMovement2,S03,strings,violin,The Franck Duo,Classical,180.00
+V1,JoelHelander_Definition,S09,woodwind,flute,Joel Helander,Classical,112.50
+V1,JoelHelander_Definition,S10,woodwind,flute,Joel Helander,Classical,104.50
+V1,JoelHelander_Definition,S12,woodwind,bassoon,Joel Helander,Classical,146.50
+V1,JoelHelander_ExcessiveResistancetoChange,S08,woodwind,clarinet,Joel Helander,Classical,57.25
+V1,JoelHelander_ExcessiveResistancetoChange,S11,woodwind,bassoon,Joel Helander,Classical,90.00
+V2,FennelCartwright_DearTessie,S02,woodwind,flute,Fennel Cartwright,Classical,98.40
+V2,FennelCartwright_DearTessie,S03,woodwind,oboe,Fennel Cartwright,Classical,93.25
+V2,FennelCartwright_DearTessie,S04,woodwind,clarinet,Fennel Cartwright,Classical,98.15
+V2,FennelCartwright_DearTessie,S06,woodwind,bassoon,Fennel Cartwright,Classical,97.90
+V2,FennelCartwright_FlowerDrumSong,S02,woodwind,oboe,Fennel Cartwright,Rock,107.25
+V2,FennelCartwright_FlowerDrumSong,S03,woodwind,clarinet,Fennel Cartwright,Rock,106.75
+V2,FennelCartwright_FlowerDrumSong,S04,woodwind,bassoon,Fennel Cartwright,Rock,106.00
+V2,FennelCartwright_FlowerDrumSong,S05,woodwind,flute,Fennel Cartwright,Rock,107.75
+V2,FennelCartwright_WinterLake,S01,woodwind,bassoon,Fennel Cartwright,Classical,99.25
+V2,FennelCartwright_WinterLake,S03,woodwind,clarinet,Fennel Cartwright,Classical,117.16
+V2,FennelCartwright_WinterLake,S04,woodwind,flute,Fennel Cartwright,Classical,115.50
+V2,FennelCartwright_WinterLake,S05,woodwind,oboe,Fennel Cartwright,Classical,100.25
+V2,HopsNVinyl_ChickenFriedSteak,S02,woodwind,tenor saxophone,Hops 'n Vinyl,Jazz,180.00
+V2,HopsNVinyl_HoneyBrown,S03,woodwind,tenor saxophone,Hops ’n Vinyl,Jazz,180.00
+V2,HopsNVinyl_ReignCheck,S02,woodwind,tenor saxophone,Hops ’n Vinyl,Jazz,180.00
+V2,HopsNVinyl_WidowsWalk,S02,woodwind,soprano saxophone,Hops ’n Vinyl,Jazz,180.00
+V2,RodrigoBonelli_BalladForLaura,S03,woodwind,tenor saxophone,Rodrigo Bonelli,Jazz,180.00
+V2,RodrigoBonelli_BalladForLaura,S05,woodwind,bass clarinet,Rodrigo Bonelli,Jazz,180.00
