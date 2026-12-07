@@ -29,6 +29,7 @@ from causal_bs_tfc_tdf.frontend import (
     causal_agc_gains,
     compute_transient_env,
     pack_complex,
+    padded_frame_count,
     resolve_tflite_io,
     spectrogram,
     spectrogram_packed_numpy,
@@ -74,7 +75,7 @@ def separate_pytorch(
     # Zero-pad WOLA_DELAY_SAMPLES (1536) on both ends so every output sample has full 4-frame WOLA overlap
     lead = WOLA_DELAY_SAMPLES
     padded_core = np.pad(mixture, ((lead, lead), (0, 0)))
-    min_frames = max(8, ((1 + max(len(padded_core) - cfg.n_fft, 0) // cfg.hop_length) + 7) // 8 * 8)
+    min_frames = padded_frame_count(len(padded_core), cfg.n_fft, cfg.hop_length, cfg.frames_per_block)
     need_samples = (min_frames - 1) * cfg.hop_length + cfg.n_fft
     padded = np.pad(padded_core, ((0, max(0, need_samples - len(padded_core))), (0, 0)))
 
@@ -113,10 +114,7 @@ def separate_tflite(mixture: np.ndarray, tflite_path: Path) -> np.ndarray:
     orig_len = len(mixture)
     lead = WOLA_DELAY_SAMPLES
     padded_core = np.pad(mixture, ((lead, lead), (0, 0)))
-    n_frames = max(
-        block_frames,
-        ((1 + max(len(padded_core) - N_FFT, 0) // HOP) + block_frames - 1) // block_frames * block_frames,
-    )
+    n_frames = padded_frame_count(len(padded_core), N_FFT, HOP, block_frames)
     need_samples = (n_frames - 1) * HOP + N_FFT
     padded = np.pad(padded_core, ((0, max(0, need_samples - len(padded_core))), (0, 0)))
 

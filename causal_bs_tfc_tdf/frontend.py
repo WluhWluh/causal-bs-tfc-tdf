@@ -380,6 +380,17 @@ class WolaGainDelayLine:
 # --------------------------------------------------------------------------- #
 
 
+def padded_frame_count(
+    num_samples: int,
+    n_fft: int = N_FFT,
+    hop_length: int = HOP,
+    block_frames: int = 8,
+) -> int:
+    """Smallest multiple of `block_frames` whose causal WOLA span covers `num_samples`."""
+    raw = 1 + (max(int(num_samples) - int(n_fft), 0) + int(hop_length) - 1) // int(hop_length)
+    return max(int(block_frames), ((raw + int(block_frames) - 1) // int(block_frames)) * int(block_frames))
+
+
 def resolve_tflite_io(interpreter) -> dict[str, dict]:
     """Resolve TFLite flat-cache I/O details by tensor shape (immune to TF signature reordering).
 

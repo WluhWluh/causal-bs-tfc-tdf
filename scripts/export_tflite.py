@@ -46,6 +46,7 @@ from causal_bs_tfc_tdf.frontend import (
     align_env_numpy,
     compute_transient_env,
     pack_complex,
+    padded_frame_count,
     resolve_tflite_io,
     spectrogram,
     spectrogram_packed_numpy,
@@ -508,7 +509,7 @@ def _infer_pt_wave(model: CausalBsTfcTdf, mix: np.ndarray) -> np.ndarray:
     win = sqrt_hann_window(cfg.n_fft)
     swin = torch.hann_window(cfg.transient_n_fft, periodic=True, dtype=torch.float32)
     orig_len = len(mix)
-    n_frames = max(8, ((1 + max(orig_len - cfg.n_fft, 0) // cfg.hop_length) + 7) // 8 * 8)
+    n_frames = padded_frame_count(orig_len, cfg.n_fft, cfg.hop_length, cfg.frames_per_block)
     need = (n_frames - 1) * cfg.hop_length + cfg.n_fft
     padded = np.pad(mix, ((0, max(0, need - orig_len)), (0, 0)))
     audio_t = torch.from_numpy(padded).transpose(0, 1)
@@ -536,7 +537,7 @@ def _infer_tflite_wave(tflite_path: Path, mix: np.ndarray) -> np.ndarray:
     cache_size = int(io["cache_in"]["shape"][1])
 
     orig_len = len(mix)
-    n_frames = max(bf, ((1 + max(orig_len - N_FFT, 0) // HOP) + bf - 1) // bf * bf)
+    n_frames = padded_frame_count(orig_len, N_FFT, HOP, bf)
     need = (n_frames - 1) * HOP + N_FFT
     padded = np.pad(mix, ((0, max(0, need - orig_len)), (0, 0)))
     packed = spectrogram_packed_numpy(padded)[:n_frames]
