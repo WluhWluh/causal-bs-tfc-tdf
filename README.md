@@ -123,7 +123,7 @@ All exact track IDs, splits, licenses, and teacher weights are listed in `manife
 - [`manifests/moisesdb_240.csv`](manifests/moisesdb_240.csv) — `240` MoisesDB tracks (`14.42 h`) with official UUIDs.
 - [`manifests/medleydb_20_clean_vocals.csv`](manifests/medleydb_20_clean_vocals.csv) — `20` MedleyDB clean-vocal training tracks (`1.33 h`).
 - [`manifests/medleydb_eval_19_inst.csv`](manifests/medleydb_eval_19_inst.csv) & [`manifests/medleydb_eval_65_stems.csv`](manifests/medleydb_eval_65_stems.csv) — held-out artist-disjoint MedleyDB evaluation lists (`19` pure-instrumental ensembles + `65` isolated brass/strings/woodwind solo stems).
-- [`manifests/fma_199.csv`](manifests/fma_199.csv) — `199` Free Music Archive (FMA) stereo tracks (`>=160 kbps`, `12.80 h`) with official FMA track IDs, URLs, and Creative Commons licenses.
+- [`manifests/fma_199.csv`](manifests/fma_199.csv) — `199` Free Music Archive (FMA) stereo tracks (`>=160 kbps`, `12.80 h`) with official FMA track IDs, direct `files.freemusicarchive.org` CDN `download_url` links, legacy web URLs, and Creative Commons licenses.
 - [`manifests/teachers.json`](manifests/teachers.json) — exact teacher weight revisions & SHA-256 digests:
   - Online SSL teacher: `microsoft/wavlm-base-plus` @ `4c66d4806a428f2e922ccfa1a962776e232d487b` (`pytorch_model.bin` `377,617,425 B`, SHA-256 `3bb273a6ace99408b50cfc81afdbb7ef2de02da2eab0234e18db608ce692fe51`; HF auto-converted `refs/pr/2` `model.safetensors` `98fd61b9c652129c839c0a25a05987d8f59256a4`, SHA-256 `1a252e49ddf1897f1f07f0d73c2a7cca86a05b0ad8d0189a6edc0ad3e55f1ae6`)
   - Offline pseudo-label teacher: `pcunwa/BS-Roformer-Leap` (**Leap Xe**, vocals) @ `4e47d6662ae82eaa8b4ac4329fe66099a843b48e` (`Xe/bs_leap_xe_voc.ckpt` `267,796,851 B`, SHA-256 `b739c1d2d87a81cd3dd3844ed9ad0bd678708c7a0a761a03a1aaff9af79a096d`; `Xe/leap_xe_config_voc.yaml`, SHA-256 `d3cb8c84be2e9bcbc64c1086e2256dc097ab5addebc5ce507818e90ff8cbdc25`; `overlap=2`)
@@ -136,13 +136,14 @@ python scripts/prepare_data.py musdb18hq --src /path/to/musdb18hq --subset train
 python scripts/prepare_data.py musdb18hq --src /path/to/musdb18hq --subset valid_14 --out data/musdb14-valid
 
 # Additional pools for 539-song recipe
-python scripts/prepare_data.py musdb18hq --src /path/to/musdb18hq --subset train_80 --out data/musdb80-fp16
-python scripts/prepare_data.py moisesdb  --src /path/to/moisesdb_v0.1 --out data/moises240-fp16
-python scripts/prepare_data.py medleydb  --src /path/to/MedleyDB --subset train --out data/medleydb20-fp16
-python scripts/prepare_data.py pseudolabel --audio-dir /path/to/fma_audio --manifest manifests/fma_199.csv --out data/fma199-fp16
+python scripts/prepare_data.py musdb18hq    --src /path/to/musdb18hq --subset train_80 --out data/musdb80-fp16
+python scripts/prepare_data.py moisesdb     --src /path/to/moisesdb_v0.1 --out data/moises240-fp16
+python scripts/prepare_data.py medleydb     --src /path/to/MedleyDB --subset train --out data/medleydb20-fp16
+python scripts/prepare_data.py download-fma --out data/fma_audio
+python scripts/prepare_data.py pseudolabel  --audio-dir data/fma_audio --manifest manifests/fma_199.csv --out data/fma199-fp16
 ```
 
-Passing `--manifest manifests/fma_199.csv` selects the exact 199 FMA tracks from an extracted FMA archive (e.g. `fma_full/` or `fma_large/`) by official numeric track ID (`009985.mp3`) or artist/title slug. Both `prepare_data.py pseudolabel` (`--teacher-revision`) and `train.py` (`--ssl-revision`) default to the pinned Hugging Face commit SHAs in [`manifests/teachers.json`](manifests/teachers.json).
+`download-fma` fetches all `199` MP3s (`~1.2 GB` total, resumable) directly from FMA's static storage CDN (`download_url` in `manifests/fma_199.csv`, which remains available even when legacy `freemusicarchive.org/music/...` web pages return 404), saving files as `<source_id:06d>.mp3` so you do not need to download the `943 GB` `fma_full.zip`. Alternatively, passing `--manifest manifests/fma_199.csv` to `pseudolabel` also works directly on an extracted official FMA archive (`fma_full/` or `fma_large/`). Both `prepare_data.py pseudolabel` (`--teacher-revision`) and `train.py` (`--ssl-revision`) default to the pinned Hugging Face commit SHAs in [`manifests/teachers.json`](manifests/teachers.json).
 
 ### 4. Train (Reproduce 86-Song or 539-Song 200k Checkpoints)
 

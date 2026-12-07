@@ -5,7 +5,8 @@ Supports all four data sources used by the 86-song and 539-song recipes:
   2. `moisesdb`    - MoisesDB extracted directory -> 240 tracks matching `manifests/moisesdb_240.csv`
   3. `medleydb`    - MedleyDB V1/V2 extracted directory -> 20 clean vocal tracks (`--subset train`)
                      or held-out 19 instrumental + 65 solo stems (`--subset eval`)
-  4. `pseudolabel` - Stereo FMA audio folder (>=160 kbps) -> pseudo-labeled with
+  4. `download-fma`- Download all 199 FMA MP3s from `manifests/fma_199.csv` (`files.freemusicarchive.org` CDN)
+  5. `pseudolabel` - Stereo FMA audio folder (>=160 kbps) -> pseudo-labeled with
                      `pcunwa/BS-Roformer-Leap` (`Xe/bs_leap_xe_voc.ckpt`, `overlap=2`, `fp16`)
 
 Examples:
@@ -14,15 +15,17 @@ Examples:
   python scripts/prepare_data.py musdb18hq --src /path/to/musdb18hq --subset valid_14 --out data/musdb14-valid
 
   # Additional pools for 539-song recipe
-  python scripts/prepare_data.py musdb18hq --src /path/to/musdb18hq --subset train_80 --out data/musdb80-fp16
-  python scripts/prepare_data.py moisesdb  --src /path/to/moisesdb_v0.1 --out data/moises240-fp16
-  python scripts/prepare_data.py medleydb  --src /path/to/MedleyDB --subset train --out data/medleydb20-fp16
-  python scripts/prepare_data.py pseudolabel --audio-dir /path/to/fma_audio --manifest manifests/fma_199.csv --out data/fma199-fp16
+  python scripts/prepare_data.py musdb18hq    --src /path/to/musdb18hq --subset train_80 --out data/musdb80-fp16
+  python scripts/prepare_data.py moisesdb     --src /path/to/moisesdb_v0.1 --out data/moises240-fp16
+  python scripts/prepare_data.py medleydb     --src /path/to/MedleyDB --subset train --out data/medleydb20-fp16
+  python scripts/prepare_data.py download-fma --out data/fma_audio
+  python scripts/prepare_data.py pseudolabel  --audio-dir data/fma_audio --manifest manifests/fma_199.csv --out data/fma199-fp16
 """
 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import io
 import json
@@ -32,7 +35,10 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+import urllib.parse
+import urllib.request
 import zipfile
 
 import numpy as np
@@ -790,6 +796,133 @@ def cmd_pseudolabel(args: argparse.Namespace) -> None:
     print(f"[pseudolabel] wrote {kept} tracks to {args.out}", flush=True)
 
 
+# --------------------------------------------------------------------------- #
+# 5. Download the 199 FMA tracks directly from FMA static CDN
+# --------------------------------------------------------------------------- #
+
+
+def _is_valid_audio_file(path: Path) -> bool:
+    if not path.is_file() or path.stat().st_size < 16_384:
+        return False
+    with path.open("rb") as f:
+        head = f.read(512).lower()
+    return (b"<html" not in head) and (b"<!doctype" not in head)
+
+
+def _download_one_fma(
+    row: dict[str, str],
+    out_dir: Path,
+    *,
+    force: bool = False,
+    retries: int = 4,
+    timeout: float = 120.0,
+) -> tuple[str, str, int, str]:
+    sid = (row.get("source_id") or "").strip()
+    url = (row.get("download_url") or "").strip()
+    if not url and row.get("track_file"):
+        url = "https://files.freemusicarchive.org/storage-freemusicarchive-org/" + urllib.parse.quote(
+            row["track_file"].strip(), safe="/"
+        )
+    if not sid.isdigit() or not url:
+        return sid or "?", "error", 0, "missing numeric source_id or download_url"
+
+    ext = Path(urllib.parse.urlparse(url).path).suffix.lower() or ".mp3"
+    dst = out_dir / f"{int(sid):06d}{ext}"
+    if not force and _is_valid_audio_file(dst):
+        return sid, "reused", dst.stat().st_size, dst.name
+
+    tmp = dst.with_name(dst.name + ".part")
+    last_err: Exception | None = None
+    for attempt in range(1, max(1, retries) + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "causal-bs-tfc-tdf/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp, tmp.open("wb") as out_f:
+                while True:
+                    chunk = resp.read(1 << 18)
+                    if not chunk:
+                        break
+                    out_f.write(chunk)
+            if not _is_valid_audio_file(tmp):
+                size = tmp.stat().st_size if tmp.exists() else 0
+                raise ValueError(f"invalid or HTML payload ({size} B)")
+            os.replace(tmp, dst)
+            return sid, "downloaded", dst.stat().st_size, dst.name
+        except Exception as exc:
+            last_err = exc
+            tmp.unlink(missing_ok=True)
+            if attempt < retries:
+                time.sleep(attempt * 2.0)
+    return sid, "error", 0, f"{type(last_err).__name__}: {last_err}"
+
+
+def cmd_download_fma(args: argparse.Namespace) -> None:
+    manifest_path = args.manifest or (MANIFEST_DIR / "fma_199.csv")
+    if not manifest_path.is_file():
+        raise SystemExit(f"Manifest not found: {manifest_path}")
+    with manifest_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+
+    if args.ids:
+        wanted = {str(int(x.strip())) for x in args.ids.split(",") if x.strip()}
+        rows = [r for r in rows if (r.get("source_id") or "").strip().isdigit() and str(int(r["source_id"])) in wanted]
+    if args.limit > 0:
+        rows = rows[: args.limit]
+    if not rows:
+        raise SystemExit(f"[download-fma] no tracks selected from {manifest_path}")
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    downloaded = reused = failed = 0
+    total_bytes = 0
+    failures: list[tuple[str, str]] = []
+    lock = threading.Lock()
+    total = len(rows)
+
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        futs = [
+            pool.submit(
+                _download_one_fma,
+                row,
+                args.out,
+                force=args.force,
+                retries=args.retries,
+                timeout=args.timeout,
+            )
+            for row in rows
+        ]
+        done = 0
+        for fut in as_completed(futs):
+            sid, status, nbytes, detail = fut.result()
+            with lock:
+                done += 1
+                if status == "downloaded":
+                    downloaded += 1
+                    total_bytes += nbytes
+                elif status == "reused":
+                    reused += 1
+                    total_bytes += nbytes
+                else:
+                    failed += 1
+                    failures.append((sid, detail))
+                    print(f"  [fail] id={sid}: {detail}", flush=True)
+                if done % 10 == 0 or done == total:
+                    print(
+                        f"[download-fma] {done}/{total} "
+                        f"(downloaded={downloaded}, reused={reused}, failed={failed}, "
+                        f"{total_bytes / (1024 * 1024):.1f} MiB)",
+                        flush=True,
+                    )
+    if failures:
+        bad_ids = ",".join(sid for sid, _ in failures)
+        raise SystemExit(
+            f"[download-fma] {failed}/{total} downloads failed (re-run to resume; failed ids: {bad_ids})"
+        )
+    print(
+        f"[download-fma] ready: {downloaded + reused}/{total} tracks in {args.out} "
+        f"({total_bytes / (1024 * 1024):.1f} MiB)",
+        flush=True,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -823,6 +956,16 @@ def main() -> None:
     p4.add_argument("--overlap", type=int, default=2)
     p4.add_argument("--min-bitrate-kbps", type=float, default=160.0)
 
+    p5 = sub.add_parser("download-fma", help="Download the 199 FMA MP3s from manifests/fma_199.csv (resumable).")
+    p5.add_argument("--manifest", type=Path, default=None, help="FMA manifest CSV with `download_url` (default manifests/fma_199.csv).")
+    p5.add_argument("--out", type=Path, required=True, help="Output directory for downloaded MP3 files.")
+    p5.add_argument("--workers", type=int, default=4, help="Concurrent download threads (default 4).")
+    p5.add_argument("--retries", type=int, default=4, help="Retry attempts per track.")
+    p5.add_argument("--timeout", type=float, default=120.0, help="Per-request HTTP timeout in seconds.")
+    p5.add_argument("--limit", type=int, default=0, help="Optional max number of tracks to download (0 = all).")
+    p5.add_argument("--ids", default=None, help="Optional comma-separated FMA source_id filter (e.g. 9985,19443).")
+    p5.add_argument("--force", action="store_true", help="Re-download existing valid files.")
+
     args = parser.parse_args()
     t0 = time.time()
     if args.cmd == "musdb18hq":
@@ -833,6 +976,8 @@ def main() -> None:
         cmd_medleydb(args)
     elif args.cmd == "pseudolabel":
         cmd_pseudolabel(args)
+    elif args.cmd == "download-fma":
+        cmd_download_fma(args)
     print(f"Done in {time.time() - t0:.1f}s")
 
 
